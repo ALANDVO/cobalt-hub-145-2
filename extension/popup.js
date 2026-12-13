@@ -75,9 +75,13 @@ const CopyAllIssues = {
   
   // Copy text to clipboard
   async copyToClipboard(text) {
+    // Extract total findings from the text (format: "- **Total Findings:** N" or "Total Findings: N")
+    const totalMatch = text.match(/Total Findings:\s*(\d+)/i);
+    const total = totalMatch ? parseInt(totalMatch[1], 10) : 0;
+    
     try {
       await navigator.clipboard.writeText(text);
-      this.showStatus('Issues copied to clipboard!', false);
+      this.showStatus(`Issues copied to clipboard! (${total} ${total === 1 ? 'issue' : 'issues'})`, false);
       return true;
     } catch (err) {
       // Fallback for older browsers
@@ -89,7 +93,7 @@ const CopyAllIssues = {
       textarea.select();
       try {
         document.execCommand('copy');
-        this.showStatus('Issues copied to clipboard!', false);
+        this.showStatus(`Issues copied to clipboard! (${total} ${total === 1 ? 'issue' : 'issues'})`, false);
       } catch (e) {
         this.showStatus('Failed to copy issues', true);
       }
